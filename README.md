@@ -6,25 +6,29 @@ Availability form and defense scheduler for the Minnesota State University, Mank
 - **Responses go to Google Sheets**, one row per person. Resubmitting with the same email replaces that person's earlier answer.
 - **Staff use `/admin`** to see who has responded and who they're still waiting on, view each student's overlap with their advisor, auto-generate a defense schedule, adjust it, and save it back to the sheet.
 
-There are no npm dependencies and no build step: static HTML/CSS/JS plus small serverless functions. It runs locally with Node and deploys to Vercel as-is.
+There are no npm dependencies and no build step: static HTML/CSS/JS plus small serverless functions, hosted on Vercel.
 
-## Quick start
+## Live site
+
+| Page | URL |
+| --- | --- |
+| Availability form | https://honors-portfolio-defense-scheduler.vercel.app |
+| Staff dashboard | https://honors-portfolio-defense-scheduler.vercel.app/admin (passcode required) |
+| What data is collected | https://honors-portfolio-defense-scheduler.vercel.app/privacy (linked in every page's footer) |
+
+Responses are saved to the project's Google Sheet. The dashboard passcode is the `ADMIN_PASSCODE` environment variable in the Vercel project; ask the current maintainer for it.
+
+## Working on the code
 
 Requires Node 20.12 or newer.
 
 ```bash
 cp .env.example .env     # then set ADMIN_PASSCODE
-npm run dev              # http://localhost:3000, restarts on file changes
+npm run dev              # local copy for development, restarts on file changes
 npm test                 # 32 tests: scheduler, validation, API, Google Sheets client
 ```
 
-| Page | URL |
-| --- | --- |
-| Availability form | http://localhost:3000 |
-| Staff dashboard | http://localhost:3000/admin (uses `ADMIN_PASSCODE`) |
-| What data is collected | http://localhost:3000/privacy (linked in every page's footer) |
-
-If Google settings aren't filled in, responses are saved as JSON in `./data/` (gitignored), so everything works before Sheets is connected. A thin bar on the form shows when you're in this local mode.
+If Google settings aren't filled in `.env`, the local copy saves responses as JSON in `./data/` (gitignored) instead of the sheet, and a thin bar on the form says so.
 
 ## How it's built
 
@@ -106,14 +110,18 @@ Keep the JSON key out of git. `.env` is already gitignored. If your university G
 
 ## Deploy to Vercel
 
-1. Push this folder to a GitHub repository.
-2. In Vercel, select **Add New → Project** and import the repository. No framework or build settings are needed; `vercel.json` sets them.
-3. Under **Settings → Environment Variables**, add `ADMIN_PASSCODE`, `GOOGLE_SHEET_ID` and `GOOGLE_SERVICE_ACCOUNT_JSON`.
-4. Deploy.
+The site is deployed as the Vercel project **honors-portfolio-defense-scheduler** at https://honors-portfolio-defense-scheduler.vercel.app. Its production environment variables are `ADMIN_PASSCODE`, `GOOGLE_SHEET_ID` and `GOOGLE_SERVICE_ACCOUNT_JSON` (Vercel → project → **Settings → Environment Variables**). After changing one, redeploy for it to take effect.
+
+To redeploy after code changes, from this folder: `npx vercel --prod`. Once the Vercel GitHub app has access to this repository, every push to `main` deploys automatically.
+
+To set it up from scratch under a different account:
+
+1. In Vercel, select **Add New → Project** and import the GitHub repository. No framework or build settings are needed; `vercel.json` sets them.
+2. Under **Settings → Environment Variables**, add the three variables above.
+3. Deploy.
 
 On Vercel the filesystem is read-only, so Google Sheets is required. If it's missing, the form shows a friendly "not connected yet" message and the logs say what's missing. Security headers (CSP, no framing, nosniff) are defined in `vercel.json`, and the local server reads the same file, so local and production behave the same.
 
-To deploy from the terminal instead: `npx vercel` (preview) or `npx vercel --prod`.
 
 ## Default defense window
 
