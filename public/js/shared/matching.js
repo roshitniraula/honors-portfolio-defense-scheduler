@@ -32,8 +32,15 @@ export function buildModel(submissions, settings) {
     slotSet: new Set((s.slots ?? []).filter((k) => inWindow.has(k))),
   }));
   const students = people.filter((p) => p.role === 'student').sort(byName);
-  const advisors = people.filter((p) => p.role === 'advisor').sort(byName);
+  const advisors = people.filter((p) => p.role === 'advisor');
   const advisorByEmail = new Map(advisors.map((a) => [a.email, a]));
+  // Faculty only give an email, so show the name their students typed.
+  for (const s of students) {
+    const a = advisorByEmail.get(s.advisorEmail);
+    if (a && !a.name && s.advisorName) a.name = s.advisorName;
+  }
+  for (const a of advisors) if (!a.name) a.name = a.email;
+  advisors.sort(byName);
 
   // Fallback when a student mistypes their advisor's email: the advisor listed them.
   const listedBy = (student) =>

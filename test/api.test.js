@@ -34,13 +34,10 @@ const put = (path, body, pass = 'test-passcode') =>
 const admin = (pass = 'test-passcode') => fetch(`${base}/api/admin/data`, { headers: { authorization: `Bearer ${pass}` } });
 
 const student = {
-  role: 'student', name: 'Ada Lovelace', email: 'ada@go.minnstate.edu', department: 'Mathematics', thesisTitle: 'Engines',
-  advisorName: 'Charles Babbage', advisorEmail: 'babbage@mnsu.edu', slots: ['2027-04-12T09:00', '2027-04-12T09:30', '2027-04-12T10:00'],
+  role: 'student', name: 'Ada Lovelace', email: 'ada@go.minnstate.edu', department: 'Mathematics',
+  advisorName: 'Charles Babbage', advisorEmail: 'babbage@mnsu.edu', slots: ['2027-04-19T09:00', '2027-04-19T09:30'],
 };
-const advisor = {
-  role: 'advisor', name: 'Charles Babbage', email: 'babbage@mnsu.edu', department: 'Mathematics',
-  students: [{ name: 'Ada Lovelace', email: 'ada@go.minnstate.edu' }], slots: ['2027-04-12T09:30', '2027-04-12T10:00'],
-};
+const advisor = { role: 'advisor', email: 'babbage@mnsu.edu', slots: ['2027-04-19T09:30', '2027-04-19T10:00'] };
 
 test('static pages are served with security headers and clean URLs', async () => {
   const home = await fetch(`${base}/`);
@@ -48,6 +45,9 @@ test('static pages are served with security headers and clean URLs', async () =>
   assert.match(home.headers.get('content-security-policy'), /default-src 'self'/);
   assert.match(await home.text(), /Minnesota State University, Mankato/);
   assert.equal((await fetch(`${base}/admin`)).status, 200);
+  const privacy = await fetch(`${base}/privacy`);
+  assert.equal(privacy.status, 200);
+  assert.match(await privacy.text(), /What data is collected/);
   assert.match((await fetch(`${base}/js/shared/slots.js`)).headers.get('content-type'), /javascript/);
   assert.equal((await fetch(`${base}/..%2fserver.js`)).status, 404);
   assert.equal((await fetch(`${base}/nope`)).status, 404);
@@ -60,7 +60,10 @@ test('config returns default settings in local mode', async () => {
   const body = await res.json();
   assert.equal(res.status, 200);
   assert.equal(body.storage, 'local');
-  assert.equal(body.settings.dates[0], '2027-04-12');
+  assert.equal(body.settings.dates[0], '2027-04-19');
+  assert.equal(body.settings.dates.at(-1), '2027-04-30');
+  assert.equal(body.settings.defenseMinutes, 30);
+  assert.equal(body.settings.slotMinutes, 30);
 });
 
 test('submit validates, creates, then updates by email', async () => {
@@ -98,8 +101,8 @@ test('admin endpoints require the passcode', async () => {
 
 test('schedule and settings round-trip', async () => {
   const row = {
-    start: '2027-04-12T09:30', endTime: '10:30', room: 'Room 1', studentName: 'Ada Lovelace', studentEmail: 'ada@go.minnstate.edu',
-    thesisTitle: 'Engines', advisorName: 'Charles Babbage', advisorEmail: 'babbage@mnsu.edu', locked: true,
+    start: '2027-04-19T09:30', endTime: '10:00', room: 'Room 1', studentName: 'Ada Lovelace', studentEmail: 'ada@go.minnstate.edu',
+    advisorName: 'Charles Babbage', advisorEmail: 'babbage@mnsu.edu', locked: true,
   };
   assert.equal((await put('/api/admin/schedule', { rows: [row] }, 'wrong')).status, 401);
   assert.equal((await put('/api/admin/schedule', { rows: [{ ...row, start: 'bad' }] })).status, 422);

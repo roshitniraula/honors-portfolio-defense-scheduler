@@ -7,11 +7,11 @@ import { EMAIL_RE } from './validate.js';
 
 export const DEFAULT_SETTINGS = Object.freeze({
   termLabel: 'Spring 2027',
-  dates: expandDates('2027-04-12', '2027-04-23'),
+  dates: expandDates('2027-04-19', '2027-04-30'),
   dayStart: '09:00',
   dayEnd: '17:00',
   slotMinutes: 30,
-  defenseMinutes: 60,
+  defenseMinutes: 30,
   bufferMinutes: 0,
   rooms: ['Room 1'],
   deadline: '',

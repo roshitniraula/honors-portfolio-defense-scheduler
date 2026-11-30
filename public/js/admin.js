@@ -213,7 +213,7 @@ function renderResponses() {
     const link = `${location.origin}/`;
     panel.replaceChildren(h('div', { class: 'card' },
       h('h2', {}, 'No responses yet'),
-      h('p', {}, 'Share the form with Honors students and their thesis advisors. Responses show up here as they come in.'),
+      h('p', {}, 'Share the form with Honors students and their faculty advisors. Responses show up here as they come in.'),
       h('div', { class: 'toolbar' },
         h('button', { type: 'button', class: 'btn btn-primary', onclick: async () => toast((await copyText(link)) ? 'Form link copied.' : link) }, icon('copy'), 'Copy form link'),
         h('a', { class: 'btn', href: '/', target: '_blank', rel: 'noopener' }, 'Open the form'))));
@@ -275,7 +275,7 @@ function studentsCard(pairs) {
       renderStudentRows(tbody);
     } }, label, h('span', { class: 'seg-count' }, counts[key])));
 
-  const search = h('input', { type: 'search', class: 'input input-sm', placeholder: 'Search names, emails or titles', 'aria-label': 'Search students', value: state.query });
+  const search = h('input', { type: 'search', class: 'input input-sm', placeholder: 'Search names or emails', 'aria-label': 'Search students', value: state.query });
   search.addEventListener('input', () => {
     state.query = search.value;
     renderStudentRows(tbody);
@@ -300,7 +300,7 @@ function renderStudentRows(tbody) {
   const q = state.query.trim().toLowerCase();
   const rows = state.model.pairs.filter((p) =>
     (state.filter === 'all' || p.status === state.filter) &&
-    (!q || [p.student.name, p.student.email, p.student.thesisTitle, p.student.advisorName, p.student.advisorEmail, p.advisor?.name]
+    (!q || [p.student.name, p.student.email, p.student.department, p.student.advisorName, p.student.advisorEmail, p.advisor?.name]
       .join(' ').toLowerCase().includes(q)));
   tbody.replaceChildren(...(rows.length
     ? rows.flatMap((p) => pairRows(p, tbody))
@@ -330,7 +330,7 @@ function pairRows(p, tbody) {
 
   const main = h('tr', { class: open ? 'is-open' : null },
     h('td', {}, h('div', { class: 'cell-title' }, p.student.name), h('div', { class: 'cell-sub' }, p.student.email),
-      p.student.thesisTitle && h('div', { class: 'cell-note' }, p.student.thesisTitle)),
+      p.student.department && h('div', { class: 'cell-note' }, p.student.department)),
     h('td', {}, advisorCell),
     h('td', {}, chip(p.status), booking && h('div', { class: 'cell-sub' }, `Scheduled ${formatDate(parseKey(booking.start).date)}, ${formatTime(parseKey(booking.start).time)}`)),
     h('td', { class: 'num' }, p.advisor ? String(p.starts.length) : '—'),
@@ -400,13 +400,12 @@ function advisorsCard(advisors, pairs) {
     h('div', { class: 'section-head' }, h('h2', { id: 'advisors-title' }, 'Advisors')),
     h('div', { class: 'table-wrap' },
       h('table', { class: 'table' },
-        h('thead', {}, h('tr', {}, ['Advisor', 'Department', 'Students matched', 'Hours free', 'Last updated'].map((t, i) =>
-          h('th', { scope: 'col', class: i === 3 ? 'num' : null }, t)))),
+        h('thead', {}, h('tr', {}, ['Advisor', 'Students matched', 'Hours free', 'Last updated'].map((t, i) =>
+          h('th', { scope: 'col', class: i === 2 ? 'num' : null }, t)))),
         h('tbody', {}, advisors.map((a) => {
           const mine = pairs.filter((p) => p.advisor === a);
           return h('tr', {},
             h('td', {}, h('div', { class: 'cell-title' }, a.name), h('div', { class: 'cell-sub' }, a.email)),
-            h('td', {}, a.department),
             h('td', {}, mine.length ? mine.map((p) => p.student.name).join(', ') : h('span', { class: 'muted' }, 'None yet')),
             h('td', { class: 'num' }, formatHours(hoursFor([...a.slotSet], s))),
             h('td', {}, formatStamp(a.updatedAt)));
@@ -436,7 +435,6 @@ function rowDetails(r) {
     room: r.room,
     studentName: p?.student.name ?? r.saved?.studentName ?? r.id,
     studentEmail: r.id,
-    thesisTitle: p?.student.thesisTitle ?? r.saved?.thesisTitle ?? '',
     advisorName: p?.advisor?.name ?? r.saved?.advisorName ?? '',
     advisorEmail: p?.advisor?.email ?? r.saved?.advisorEmail ?? '',
     locked: Boolean(r.locked),
@@ -492,10 +490,10 @@ function csvCell(value) {
 }
 
 function downloadCsv() {
-  const header = ['Date', 'Start', 'End', 'Room', 'Student', 'Student Email', 'Thesis Title', 'Advisor', 'Advisor Email'];
+  const header = ['Date', 'Start', 'End', 'Room', 'Student', 'Student Email', 'Advisor', 'Advisor Email'];
   const lines = sortedRows().map(rowDetails).map((r) => [
     formatDate(r.date, { year: true }), formatTime(r.startTime), formatTime(r.endTime), r.room,
-    r.studentName, r.studentEmail, r.thesisTitle, r.advisorName, r.advisorEmail,
+    r.studentName, r.studentEmail, r.advisorName, r.advisorEmail,
   ]);
   const csv = [header, ...lines].map((line) => line.map(csvCell).join(',')).join('\r\n');
   const term = (state.data.settings.termLabel || 'honors').toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -619,7 +617,7 @@ function scheduleRow(row, pairs, issue) {
       issue && h('div', {}, h('span', { class: 'chip chip--warn', title: ISSUE_TEXT[issue] }, icon('alert', { size: 13 }), 'Check')),
       issue && h('div', { class: 'cell-sub' }, ISSUE_TEXT[issue])),
     h('td', {}, row.room),
-    h('td', {}, h('div', { class: 'cell-title' }, d.studentName), d.thesisTitle && h('div', { class: 'cell-note' }, d.thesisTitle)),
+    h('td', {}, h('div', { class: 'cell-title' }, d.studentName), h('div', { class: 'cell-sub' }, d.studentEmail)),
     h('td', {}, h('div', { class: 'cell-title' }, d.advisorName), h('div', { class: 'cell-sub' }, d.advisorEmail)),
     h('td', {}, select),
     h('td', {}, h('label', { class: 'lock' }, lock, icon('lock', { size: 15 }), 'Locked', h('span', { class: 'sr-only' }, ` (keep ${d.studentName} at ${formatDate(date)} ${formatTime(time)} when generating again)`))));

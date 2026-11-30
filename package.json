@@ -1,8 +1,8 @@
 {
-  "name": "honors-defense-scheduler",
+  "name": "honors-portfolio-defense-scheduler",
   "version": "0.1.0",
   "private": true,
-  "description": "Availability form and defense scheduler for the Minnesota State University, Mankato Honors Program.",
+  "description": "Honors Portfolio Defense Scheduler: availability form and scheduler for the Minnesota State University, Mankato Honors Program.",
   "type": "module",
   "engines": {
     "node": ">=20.12"

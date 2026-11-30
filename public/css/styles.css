@@ -120,6 +120,15 @@ a:hover { color: var(--purple-700); }
 .site-footer a { color: var(--gold); }
 .site-footer p { margin: 0 0 0.4rem; }
 .site-footer .eeo { color: #cfc5dd; font-size: 0.8rem; margin-top: 0.75rem; }
+.footer-links { margin-top: 0.75rem !important; padding-top: 0.75rem; border-top: 1px solid rgb(255 255 255 / 0.15); }
+.footer-links a { font-weight: 500; }
+
+/* "What data is collected" page */
+.prose { max-width: 50rem; }
+.prose .card h2 { margin-bottom: 0.75rem; }
+.prose ul { margin: 0 0 0.75rem; padding-left: 1.2rem; }
+.prose li { margin: 0.35rem 0; }
+.data-table tbody th { text-align: left; font-weight: 500; color: var(--ink); padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--line); font-size: 0.95rem; text-transform: none; letter-spacing: 0; }
 
 /* ── Buttons ──────────────────────────────────────────────── */
 

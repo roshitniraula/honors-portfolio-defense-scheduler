@@ -67,8 +67,8 @@ class FakeSheets {
 }
 
 const submission = (overrides = {}) => ({
-  role: 'student', name: 'Ada Lovelace', email: 'ada@go.minnstate.edu', department: 'Mathematics', thesisTitle: '=SUM(A1)',
-  advisorName: 'Charles Babbage', advisorEmail: 'babbage@mnsu.edu', students: [], notes: 'Mornings, please',
+  role: 'student', name: 'Ada Lovelace', email: 'ada@go.minnstate.edu', department: '=SUM(A1)',
+  advisorName: 'Charles Babbage', advisorEmail: 'babbage@mnsu.edu', notes: 'Mornings, please',
   slots: ['2027-04-12T09:00', '2027-04-12T09:30'], updatedAt: '2026-12-01T10:00:00.000Z', ...overrides,
 });
 
@@ -90,10 +90,7 @@ test('SheetsStore upserts by email and round-trips records', async () => {
   const settings = await store.getSettings();
 
   assert.equal(await store.upsertSubmission(submission(), settings), 'created');
-  const advisor = submission({
-    role: 'advisor', name: 'Charles Babbage', email: 'babbage@mnsu.edu', thesisTitle: '', advisorName: '', advisorEmail: '',
-    students: [{ name: 'Ada Lovelace', email: 'ada@go.minnstate.edu' }, { name: 'Grace Hopper', email: '' }],
-  });
+  const advisor = submission({ role: 'advisor', name: '', email: 'babbage@mnsu.edu', department: '', advisorName: '', advisorEmail: '' });
   assert.equal(await store.upsertSubmission(advisor, settings), 'created');
   assert.equal(
     await store.upsertSubmission(submission({ slots: ['2027-04-13T10:00', '2027-04-13T10:30'], updatedAt: '2026-12-02T09:00:00.000Z' }), settings),
@@ -102,15 +99,16 @@ test('SheetsStore upserts by email and round-trips records', async () => {
 
   const rows = fake.tabs.get('Submissions');
   assert.equal(rows.length, 3, 'header + one row per person');
-  assert.equal(rows[1][10], 'Tue, Apr 13: 10:00 – 11:00 AM', 'readable availability column');
-  assert.equal(rows[1][12], '2026-12-01T10:00:00.000Z', 'first-submitted date is kept');
+  assert.equal(rows[1][8], 'Tue, Apr 13: 10:00 – 11:00 AM', 'readable availability column');
+  assert.equal(rows[1][10], '2026-12-01T10:00:00.000Z', 'first-submitted date is kept');
 
   const list = await store.listSubmissions();
   assert.equal(list.length, 2);
   const ada = list.find((s) => s.email === 'ada@go.minnstate.edu');
   assert.deepEqual(ada.slots, ['2027-04-13T10:00', '2027-04-13T10:30']);
-  assert.equal(ada.thesisTitle, '=SUM(A1)');
-  assert.deepEqual(list.find((s) => s.role === 'advisor').students, advisor.students);
+  assert.equal(ada.department, '=SUM(A1)', 'formula-looking text round-trips as text');
+  assert.equal(ada.notes, 'Mornings, please');
+  assert.equal(list.find((s) => s.role === 'advisor').role, 'advisor');
 
   await store.log({ at: 'now', status: 'created', role: 'student', name: 'Ada', email: 'ada@x.edu', slots: 2 });
   assert.equal(fake.tabs.get('Log').length, 2);
@@ -124,7 +122,7 @@ test('SheetsStore saves schedules and settings; loadAll reads everything at once
 
   const row = {
     start: '2027-04-12T09:00', date: '2027-04-12', startTime: '09:00', endTime: '10:00', room: 'Room 1',
-    studentName: 'Ada Lovelace', studentEmail: 'ada@go.minnstate.edu', thesisTitle: 'T', advisorName: 'C', advisorEmail: 'c@mnsu.edu', locked: true,
+    studentName: 'Ada Lovelace', studentEmail: 'ada@go.minnstate.edu', advisorName: 'C', advisorEmail: 'c@mnsu.edu', locked: true,
   };
   await store.saveSchedule([row, { ...row, start: '2027-04-12T10:00', studentEmail: 'b@x.edu' }]);
   await store.saveSchedule([row]);

@@ -1,8 +1,8 @@
-# Honors Thesis Defense Scheduler
+# Honors Portfolio Defense Scheduler
 
 Availability form and defense scheduler for the Minnesota State University, Mankato Honors Program.
 
-- **Students and thesis advisors** fill out one form: their role, their details, and the times they're free, marked on a drag grid.
+- **Students and faculty advisors** fill out one form. Students give their name, email, major and their faculty advisor's name and email. Faculty give only their email. Both mark the times they're free on a drag grid, then add an optional note.
 - **Responses go to Google Sheets**, one row per person. Resubmitting with the same email replaces that person's earlier answer.
 - **Staff use `/admin`** to see who has responded and who they're still waiting on, view each student's overlap with their advisor, auto-generate a defense schedule, adjust it, and save it back to the sheet.
 
@@ -22,6 +22,7 @@ npm test                 # 32 tests: scheduler, validation, API, Google Sheets c
 | --- | --- |
 | Availability form | http://localhost:3000 |
 | Staff dashboard | http://localhost:3000/admin (uses `ADMIN_PASSCODE`) |
+| What data is collected | http://localhost:3000/privacy (linked in every page's footer) |
 
 If Google settings aren't filled in, responses are saved as JSON in `./data/` (gitignored), so everything works before Sheets is connected. A thin bar on the form shows when you're in this local mode.
 
@@ -64,7 +65,7 @@ The app creates these tabs on first use:
 
 | Tab | Contents |
 | --- | --- |
-| **Submissions** | One row per person: role, name, email, major or department, thesis title, advisor, students advised, hours free, readable availability ("Mon, Apr 12: 9:00 – 11:00 AM"), notes. The last column holds machine-readable slot keys; don't edit it. |
+| **Submissions** | One row per person: role, name, email, major, advisor name and email, hours free, readable availability ("Mon, Apr 19: 9:00 – 11:00 AM"), notes. Faculty rows only have an email. The last column holds machine-readable slot keys; don't edit it. |
 | **Log** | Every submission ever received, append-only. If someone overwrites a response, the history is still here. |
 | **Schedule** | The saved defense schedule, written by the dashboard. |
 | **Settings** | The defense window. Normally edited from the dashboard; it can be edited here too. |
@@ -73,7 +74,7 @@ You can add your own columns to the right of the existing ones, but don't reorde
 
 ### How scheduling works
 
-A student is **ready** when their advisor has responded and the two share at least one block as long as a defense. Students are matched to advisors by the advisor email the student entered. If that email has a typo, the advisor's own list of students is used as a fallback.
+A student is **ready** when their advisor has responded and the two share at least one block as long as a defense. Students are matched to advisors by the advisor email the student entered, so that field is required. Faculty don't give a name; the dashboard shows the name their student typed.
 
 **Generate schedule** gives every ready student one defense slot. The rules:
 
@@ -113,6 +114,14 @@ Keep the JSON key out of git. `.env` is already gitignored. If your university G
 On Vercel the filesystem is read-only, so Google Sheets is required. If it's missing, the form shows a friendly "not connected yet" message and the logs say what's missing. Security headers (CSP, no framing, nosniff) are defined in `vercel.json`, and the local server reads the same file, so local and production behave the same.
 
 To deploy from the terminal instead: `npx vercel` (preview) or `npx vercel --prod`.
+
+## Default defense window
+
+Defenses run **Mon, Apr 19 – Fri, Apr 30, 2027** (weekdays), 9:00 AM – 5:00 PM, in **30-minute slots with 30-minute defenses**. Change any of this in the dashboard's Settings tab.
+
+## What data is collected page
+
+`public/privacy.html` explains to students and faculty what the form collects, why, who can see it and how to change or remove a response. It shows the contact email from Settings if one is set. Before going live, have Honors Program staff confirm the retention sentence ("kept only as long as the Honors Program needs them…") matches their actual practice.
 
 ## Brand and accessibility
 

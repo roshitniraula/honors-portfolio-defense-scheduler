@@ -38,45 +38,31 @@ export function validateSubmission(input, settings) {
     name: cleanLine(data.name, LIMITS.name),
     email: normalizeEmail(data.email).slice(0, LIMITS.email),
     department: cleanLine(data.department),
-    thesisTitle: '',
     advisorName: '',
     advisorEmail: '',
-    students: [],
     notes: cleanBlock(data.notes),
     slots: [],
   };
 
   if (!role) errors.role = 'Choose whether you are a student or a faculty advisor.';
-  if (!value.name) errors.name = 'Enter your full name.';
   if (!value.email) errors.email = 'Enter your university email address.';
   else if (!EMAIL_RE.test(value.email)) errors.email = EMAIL_HINT;
 
-  if (role === 'student') {
-    value.thesisTitle = cleanLine(data.thesisTitle, LIMITS.title);
-    value.advisorName = cleanLine(data.advisorName, LIMITS.name);
-    value.advisorEmail = normalizeEmail(data.advisorEmail).slice(0, LIMITS.email);
-    if (!value.department) errors.department = 'Enter your major.';
-    if (!value.thesisTitle) errors.thesisTitle = 'Enter your thesis title. A working title is fine.';
-    if (!value.advisorName) errors.advisorName = 'Enter your thesis advisor’s name.';
-    if (!value.advisorEmail) errors.advisorEmail = 'Enter your thesis advisor’s email address.';
-    else if (!EMAIL_RE.test(value.advisorEmail)) errors.advisorEmail = EMAIL_HINT;
-    else if (value.advisorEmail === value.email) errors.advisorEmail = 'Enter your advisor’s email address, not your own.';
+  // Faculty only give their email (plus availability); students give the rest.
+  if (role === 'advisor') {
+    value.name = '';
+    value.department = '';
   }
 
-  if (role === 'advisor') {
-    if (!value.department) errors.department = 'Enter your department.';
-    const rows = Array.isArray(data.students) ? data.students.slice(0, LIMITS.students) : [];
-    value.students = rows
-      .map((s) => ({
-        // ; < > separate entries in the spreadsheet cell, so keep them out of names.
-        name: cleanLine(s?.name, LIMITS.name).replace(/[<>;]/g, ''),
-        email: normalizeEmail(s?.email).slice(0, LIMITS.email),
-      }))
-      .filter((s) => s.name || s.email);
-    if (!value.students.length) errors.students = 'Add at least one student whose defense you will attend.';
-    else if (value.students.some((s) => !s.name)) errors.students = 'Enter a name for each student.';
-    else if (value.students.some((s) => s.email && !EMAIL_RE.test(s.email)))
-      errors.students = 'Check the student email addresses, or leave them blank.';
+  if (role === 'student') {
+    value.advisorName = cleanLine(data.advisorName, LIMITS.name);
+    value.advisorEmail = normalizeEmail(data.advisorEmail).slice(0, LIMITS.email);
+    if (!value.name) errors.name = 'Enter your full name.';
+    if (!value.department) errors.department = 'Enter your major.';
+    if (!value.advisorName) errors.advisorName = 'Enter your faculty advisor’s name.';
+    if (!value.advisorEmail) errors.advisorEmail = 'Enter your faculty advisor’s email address.';
+    else if (!EMAIL_RE.test(value.advisorEmail)) errors.advisorEmail = EMAIL_HINT;
+    else if (value.advisorEmail === value.email) errors.advisorEmail = 'Enter your advisor’s email address, not your own.';
   }
 
   const allowed = new Set(windowKeys(settings));

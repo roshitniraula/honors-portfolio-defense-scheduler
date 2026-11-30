@@ -9,11 +9,11 @@ import { validateSubmission } from './shared/validate.js';
 
 const DRAFT_KEY = 'honors-defense:draft:v1';
 const LAST_KEY = 'honors-defense:last:v1';
-const FIELD_ORDER = ['role', 'name', 'email', 'department', 'thesisTitle', 'advisorName', 'advisorEmail', 'students', 'slots'];
-const TEXT_FIELDS = ['name', 'email', 'department', 'thesisTitle', 'advisorName', 'advisorEmail', 'notes'];
+const FIELD_ORDER = ['role', 'name', 'email', 'department', 'advisorName', 'advisorEmail', 'slots'];
+const TEXT_FIELDS = ['name', 'email', 'department', 'advisorName', 'advisorEmail', 'notes'];
 
 const form = $('#availability-form');
-const state = { settings: null, grid: null, attempted: false, busy: false, shownErrors: new Set(), studentSeq: 0 };
+const state = { settings: null, grid: null, attempted: false, busy: false, shownErrors: new Set() };
 
 hydrateIcons();
 init();
@@ -51,7 +51,7 @@ async function init() {
 
 function renderFacts() {
   const s = state.settings;
-  $('[data-term]').textContent = s.termLabel ? `${s.termLabel} · Honors thesis defenses` : 'Honors thesis defenses';
+  $('[data-term]').textContent = s.termLabel ? `${s.termLabel} · Honors portfolio defenses` : 'Honors portfolio defenses';
   const first = s.dates[0];
   const last = s.dates.at(-1);
   const today = new Date().toISOString().slice(0, 10);
@@ -76,72 +76,30 @@ function renderFacts() {
   }
 }
 
-// ── Role & student list ───────────────────────────────────────
+// ── Role ──────────────────────────────────────────────────────
 
 function setRole(role) {
   form.dataset.role = role ?? '';
   $$('[data-needs-role]').forEach((el) => (el.hidden = !role));
-  for (const el of $$('[data-role-only]')) {
-    const show = el.dataset.roleOnly === role;
-    el.hidden = !show;
-  }
-  const advisor = role === 'advisor';
-  $('#department-label').textContent = advisor ? 'Department' : 'Major';
-  $('#department-hint').textContent = advisor ? 'For example, Department of Biological Sciences.' : 'For example, Biology or Mass Media.';
-  $('#details-intro').textContent = advisor
-    ? 'We use these to match you with your students and contact you about their defenses.'
-    : 'We use these to match you with your advisor and contact you about your defense.';
-  if (advisor && !$$('.student-row').length) addStudentRow();
-}
-
-function addStudentRow(student = {}, { focus = false } = {}) {
-  const n = ++state.studentSeq;
-  const nameId = `student-name-${n}`;
-  const emailId = `student-email-${n}`;
-  const row = h('div', { class: 'student-row' },
-    h('div', { class: 'field' },
-      h('label', { for: nameId }, 'Student name'),
-      h('input', { id: nameId, type: 'text', maxlength: 100, autocomplete: 'off', 'data-student': 'name', value: student.name ?? '' })),
-    h('div', { class: 'field' },
-      h('label', { for: emailId }, 'Student email ', h('span', { class: 'optional' }, '(optional)')),
-      h('input', { id: emailId, type: 'email', inputmode: 'email', spellcheck: 'false', maxlength: 254, autocomplete: 'off', 'data-student': 'email', value: student.email ?? '' })),
-    h('button', { type: 'button', class: 'btn btn-icon btn-ghost', 'aria-label': 'Remove this student', 'data-remove-student': '' }, icon('x')));
-  $('#student-list').append(row);
-  updateRemoveButtons();
-  if (focus) $(`#${nameId}`).focus();
-}
-
-function updateRemoveButtons() {
-  const rows = $$('.student-row');
-  rows.forEach((row, i) => {
-    const name = $('[data-student="name"]', row).value.trim();
-    const btn = $('[data-remove-student]', row);
-    btn.hidden = rows.length === 1;
-    btn.setAttribute('aria-label', name ? `Remove ${name}` : `Remove student ${i + 1}`);
-  });
+  for (const el of $$('[data-role-only]')) el.hidden = el.dataset.roleOnly !== role;
+  $('#details-intro').textContent = role === 'advisor'
+    ? 'Faculty only need to give their university email. Your students enter your name and email, and we use it to match your times with theirs.'
+    : 'We use these to match you with your faculty advisor and contact you about your defense.';
 }
 
 // ── Reading & filling fields ──────────────────────────────────
 
-function readStudents() {
-  return $$('.student-row').map((row) => ({
-    name: $('[data-student="name"]', row).value,
-    email: $('[data-student="email"]', row).value,
-  }));
-}
-
 function collect() {
   const role = form.elements.role.value || null;
   const value = (id) => $(`#${id}`).value;
+  const student = role === 'student';
   return {
     role,
-    name: value('name'),
+    name: student ? value('name') : '',
     email: value('email'),
-    department: value('department'),
-    thesisTitle: role === 'student' ? value('thesisTitle') : '',
-    advisorName: role === 'student' ? value('advisorName') : '',
-    advisorEmail: role === 'student' ? value('advisorEmail') : '',
-    students: role === 'advisor' ? readStudents() : [],
+    department: student ? value('department') : '',
+    advisorName: student ? value('advisorName') : '',
+    advisorEmail: student ? value('advisorEmail') : '',
     notes: value('notes'),
     slots: state.grid.value(),
     website: value('website'),
@@ -151,7 +109,7 @@ function collect() {
 /** Everything typed so far, both roles included, for the draft. */
 function snapshot() {
   const fields = Object.fromEntries(TEXT_FIELDS.map((id) => [id, $(`#${id}`).value]));
-  return { role: form.elements.role.value || null, ...fields, students: readStudents(), slots: state.grid.value() };
+  return { role: form.elements.role.value || null, ...fields, slots: state.grid.value() };
 }
 
 function fill(data) {
@@ -160,8 +118,6 @@ function fill(data) {
     if (radio) radio.checked = true;
   }
   for (const id of TEXT_FIELDS) if (typeof data[id] === 'string') $(`#${id}`).value = data[id];
-  $('#student-list').replaceChildren();
-  for (const s of data.students ?? []) if (s.name || s.email) addStudentRow(s);
   setRole(data.role);
   state.grid.setValue(data.slots ?? []);
   updateSummary();
@@ -203,7 +159,6 @@ function startOver() {
   localStorage.removeItem(DRAFT_KEY);
   localStorage.removeItem(LAST_KEY);
   form.reset();
-  $('#student-list').replaceChildren();
   state.grid.setValue([]);
   setRole(null);
   clearErrors();
@@ -242,7 +197,6 @@ function updateSummary() {
 
 const focusTarget = {
   role: () => $('#role-student'),
-  students: () => $('[data-student="name"]'),
   slots: () => state.grid,
 };
 
@@ -349,27 +303,22 @@ async function onSubmit(event) {
 }
 
 function showSuccess(p, status) {
-  const first = p.name.trim().split(/\s+/)[0];
+  const thanks = p.name.trim() ? `Thanks, ${p.name.trim().split(/\s+/)[0]}.` : 'Thank you.';
   $('#success-title').textContent = status === 'updated'
-    ? `Thanks, ${first}. We updated your availability.`
-    : `Thanks, ${first}. Your availability is in.`;
+    ? `${thanks} We updated your availability.`
+    : `${thanks} Your availability is in.`;
   $('#success-next').textContent = p.role === 'student'
     ? 'Once your advisor responds, Honors Program staff will find a time that works for both of you and email you the details.'
     : 'Once your students respond, Honors Program staff will match your times with theirs and email you the defense details.';
 
   const s = state.settings;
-  const rows = [
-    ['Role', p.role === 'student' ? 'Honors student' : 'Faculty thesis advisor'],
-    ['Name', p.name],
-    ['Email', p.email.trim().toLowerCase()],
-  ];
-  if (p.role === 'student') {
-    rows.push(['Thesis', p.thesisTitle], ['Advisor', `${p.advisorName} (${p.advisorEmail.trim().toLowerCase()})`]);
-  } else {
-    rows.push(['Students', h('ul', {}, p.students.filter((x) => x.name.trim()).map((x) => h('li', {}, x.name)))]);
-  }
+  const rows = [['Role', p.role === 'student' ? 'Honors student' : 'Faculty advisor']];
+  if (p.role === 'student') rows.push(['Name', p.name], ['Major', p.department]);
+  rows.push(['Email', p.email.trim().toLowerCase()]);
+  if (p.role === 'student') rows.push(['Advisor', `${p.advisorName} (${p.advisorEmail.trim().toLowerCase()})`]);
   rows.push(['Available', h('ul', {}, toRanges(p.slots, s).map(({ date, ranges }) =>
     h('li', {}, `${formatDate(date)}: ${ranges.map((r) => formatRange(r.start, r.end)).join(', ')}`)))]);
+  if (p.notes.trim()) rows.push(['Notes', p.notes.trim()]);
   $('#recap').replaceChildren(...rows.flatMap(([dt, dd]) => [h('dt', {}, dt), h('dd', {}, dd)]));
 
   form.hidden = true;
@@ -393,24 +342,7 @@ function bindForm() {
     saveDraft();
     revalidate();
   });
-  form.addEventListener('input', (e) => {
-    if (e.target.dataset.student === 'name') updateRemoveButtons();
-    saveDraft();
-    revalidate();
-  });
-
-  $('#add-student').addEventListener('click', () => {
-    addStudentRow({}, { focus: true });
-    saveDraft();
-  });
-  $('#student-list').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-remove-student]');
-    if (!btn) return;
-    const row = btn.closest('.student-row');
-    const next = row.nextElementSibling ?? row.previousElementSibling;
-    row.remove();
-    updateRemoveButtons();
-    $('[data-student="name"]', next ?? document)?.focus();
+  form.addEventListener('input', () => {
     saveDraft();
     revalidate();
   });

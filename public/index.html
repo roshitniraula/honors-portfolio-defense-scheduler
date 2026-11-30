@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Thesis Defense Availability · Honors Program · Minnesota State University, Mankato</title>
-  <meta name="description" content="Honors students and thesis advisors at Minnesota State University, Mankato: share when you’re free for an Honors thesis defense.">
+  <title>Portfolio Defense Availability · Honors Program · Minnesota State University, Mankato</title>
+  <meta name="description" content="Honors students and faculty advisors at Minnesota State University, Mankato: share when you’re free for an Honors portfolio defense.">
   <meta name="theme-color" content="#49306e">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,9 +28,9 @@
 
   <main id="main" class="wrap page" tabindex="-1">
     <section class="hero" aria-labelledby="page-title">
-      <p class="eyebrow" data-term>Honors thesis defenses</p>
-      <h1 id="page-title">Thesis defense availability</h1>
-      <p class="lede">Tell us when you’re free during the defense window. We’ll match each student with their thesis advisor and find a time that works for both of you.</p>
+      <p class="eyebrow" data-term>Honors portfolio defenses</p>
+      <h1 id="page-title">Portfolio defense availability</h1>
+      <p class="lede">Tell us when you’re free during the defense window. We’ll match each student with their faculty advisor and find a time that works for both of you.</p>
       <ul class="facts" id="facts" aria-label="Key details"></ul>
     </section>
 
@@ -57,7 +57,7 @@
       <!-- Step 1 -->
       <section class="card" aria-labelledby="step-role">
         <h2 class="step-title" id="step-role"><span class="step-num" aria-hidden="true">1</span> Who’s filling this out?</h2>
-        <p class="step-intro">Students and their thesis advisors each fill out this form once.</p>
+        <p class="step-intro">Students and their faculty advisors each fill out this form once.</p>
         <fieldset class="role-picker" data-field="role" aria-describedby="role-error">
           <legend class="sr-only">Your role</legend>
           <label class="role-option">
@@ -66,7 +66,7 @@
               <span class="role-icon"><span data-icon="cap" data-size="22"></span></span>
               <span>
                 <strong>Honors student</strong>
-                <span class="role-desc">I’m defending my Honors thesis.</span>
+                <span class="role-desc">I’m defending my Honors portfolio.</span>
               </span>
               <span class="role-check"><span data-icon="check" data-size="14"></span></span>
             </span>
@@ -76,8 +76,8 @@
             <span class="role-card">
               <span class="role-icon"><span data-icon="book" data-size="22"></span></span>
               <span>
-                <strong>Faculty thesis advisor</strong>
-                <span class="role-desc">I’m advising a student’s Honors thesis.</span>
+                <strong>Faculty advisor</strong>
+                <span class="role-desc">I’m advising a student’s Honors portfolio.</span>
               </span>
               <span class="role-check"><span data-icon="check" data-size="14"></span></span>
             </span>
@@ -92,7 +92,7 @@
         <p class="step-intro" id="details-intro">We use these to match you with your advisor and contact you about your defense.</p>
 
         <div class="field-grid">
-          <div class="field" data-field="name">
+          <div class="field" data-field="name" data-role-only="student">
             <label for="name">Full name</label>
             <input id="name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="name-error">
             <p class="field-error" id="name-error" hidden></p>
@@ -105,45 +105,24 @@
             <p class="field-error" id="email-error" hidden></p>
           </div>
 
-          <div class="field" data-field="department">
-            <label for="department" id="department-label">Major</label>
+          <div class="field" data-field="department" data-role-only="student">
+            <label for="department">Major</label>
             <input id="department" name="department" type="text" maxlength="200" aria-describedby="department-hint department-error">
             <p class="hint" id="department-hint">For example, Biology or Mass Media.</p>
             <p class="field-error" id="department-error" hidden></p>
           </div>
 
-          <div class="field" data-field="thesisTitle" data-role-only="student">
-            <label for="thesisTitle">Thesis title</label>
-            <input id="thesisTitle" name="thesisTitle" type="text" maxlength="300" aria-describedby="thesisTitle-hint thesisTitle-error">
-            <p class="hint" id="thesisTitle-hint">A working title is fine.</p>
-            <p class="field-error" id="thesisTitle-error" hidden></p>
-          </div>
-
           <div class="field" data-field="advisorName" data-role-only="student">
-            <label for="advisorName">Thesis advisor’s name</label>
+            <label for="advisorName">Faculty advisor’s name</label>
             <input id="advisorName" name="advisorName" type="text" maxlength="100" autocomplete="off" aria-describedby="advisorName-error">
             <p class="field-error" id="advisorName-error" hidden></p>
           </div>
 
           <div class="field" data-field="advisorEmail" data-role-only="student">
-            <label for="advisorEmail">Thesis advisor’s email</label>
+            <label for="advisorEmail">Faculty advisor’s email</label>
             <input id="advisorEmail" name="advisorEmail" type="email" inputmode="email" maxlength="254" spellcheck="false" autocomplete="off" aria-describedby="advisorEmail-hint advisorEmail-error">
             <p class="hint" id="advisorEmail-hint">We match your times with theirs using this address.</p>
             <p class="field-error" id="advisorEmail-error" hidden></p>
-          </div>
-
-          <div class="field span-2" data-field="students" data-role-only="advisor">
-            <span class="label" id="students-label">Students you’re advising</span>
-            <p class="hint" id="students-hint">Add each Honors student whose defense you’ll attend. Their email is optional but helps us match you.</p>
-            <div class="student-list" id="student-list" role="group" aria-labelledby="students-label" aria-describedby="students-hint students-error"></div>
-            <div><button type="button" class="btn btn-sm" id="add-student"><span data-icon="plus" data-size="16"></span> Add another student</button></div>
-            <p class="field-error" id="students-error" hidden></p>
-          </div>
-
-          <div class="field span-2" data-field="notes">
-            <label for="notes">Anything we should know? <span class="optional">(optional)</span></label>
-            <textarea id="notes" name="notes" maxlength="1000" rows="3" aria-describedby="notes-hint"></textarea>
-            <p class="hint" id="notes-hint">For example, accessibility needs or “mornings only on Fridays.”</p>
           </div>
         </div>
       </section>
@@ -178,6 +157,16 @@
         <p class="field-error" id="slots-error" hidden></p>
       </section>
 
+      <!-- Step 4 -->
+      <section class="card" data-needs-role hidden aria-labelledby="step-notes">
+        <h2 class="step-title" id="step-notes"><span class="step-num" aria-hidden="true">4</span> Anything we should know? <span class="optional">(optional)</span></h2>
+        <div class="field" data-field="notes">
+          <label for="notes" class="sr-only">Anything we should know?</label>
+          <textarea id="notes" name="notes" maxlength="1000" rows="3" aria-describedby="notes-hint"></textarea>
+          <p class="hint" id="notes-hint">For example, accessibility needs or “mornings only on Fridays.”</p>
+        </div>
+      </section>
+
       <div class="honeypot" aria-hidden="true">
         <label for="website">Leave this empty</label>
         <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
@@ -205,6 +194,7 @@
       <p><strong>Honors Program</strong> · Minnesota State University, Mankato</p>
       <p data-contact hidden>Questions? Email <a data-contact-link href="#"></a></p>
       <p class="eeo">Minnesota State University, Mankato is an affirmative action, equal opportunity employer and educator.</p>
+      <p class="footer-links"><a href="/privacy">What data is collected</a></p>
     </div>
   </footer>
 
