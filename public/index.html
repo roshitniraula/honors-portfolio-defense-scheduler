@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thesis Defense Availability · Honors Program · Minnesota State University, Mankato</title>
+  <meta name="description" content="Honors students and thesis advisors at Minnesota State University, Mankato: share when you’re free for an Honors thesis defense.">
+  <meta name="theme-color" content="#49306e">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Roboto+Slab:wght@600;700&display=swap">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/form.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <span class="brand-univ">Minnesota State University, Mankato</span>
+        <span class="brand-unit">Honors Program</span>
+      </a>
+    </div>
+  </header>
+  <p class="dev-banner" id="dev-banner" hidden>Local mode: responses are saved to the <code>data</code> folder. Connect Google Sheets in <code>.env</code> to go live.</p>
+
+  <main id="main" class="wrap page" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow" data-term>Honors thesis defenses</p>
+      <h1 id="page-title">Thesis defense availability</h1>
+      <p class="lede">Tell us when you’re free during the defense window. We’ll match each student with their thesis advisor and find a time that works for both of you.</p>
+      <ul class="facts" id="facts" aria-label="Key details"></ul>
+    </section>
+
+    <p class="loading" id="loading">Loading the form…</p>
+
+    <div class="card" id="load-error" role="alert" hidden>
+      <h2>We couldn’t load the form</h2>
+      <p id="load-error-message"></p>
+      <p class="muted">Refresh the page to try again. If it keeps happening, please contact the Honors Program.</p>
+    </div>
+
+    <div class="notice" id="restore-notice" hidden>
+      <span data-icon="info"></span>
+      <p id="restore-text"></p>
+      <button type="button" class="btn btn-sm" id="start-fresh">Start over</button>
+    </div>
+
+    <div class="error-summary" id="error-summary" tabindex="-1" aria-labelledby="error-summary-title" hidden>
+      <h2 id="error-summary-title"><span data-icon="alert"></span> There’s a problem</h2>
+      <ul id="error-list"></ul>
+    </div>
+
+    <form id="availability-form" novalidate hidden>
+      <!-- Step 1 -->
+      <section class="card" aria-labelledby="step-role">
+        <h2 class="step-title" id="step-role"><span class="step-num" aria-hidden="true">1</span> Who’s filling this out?</h2>
+        <p class="step-intro">Students and their thesis advisors each fill out this form once.</p>
+        <fieldset class="role-picker" data-field="role" aria-describedby="role-error">
+          <legend class="sr-only">Your role</legend>
+          <label class="role-option">
+            <input type="radio" name="role" value="student" id="role-student">
+            <span class="role-card">
+              <span class="role-icon"><span data-icon="cap" data-size="22"></span></span>
+              <span>
+                <strong>Honors student</strong>
+                <span class="role-desc">I’m defending my Honors thesis.</span>
+              </span>
+              <span class="role-check"><span data-icon="check" data-size="14"></span></span>
+            </span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="advisor" id="role-advisor">
+            <span class="role-card">
+              <span class="role-icon"><span data-icon="book" data-size="22"></span></span>
+              <span>
+                <strong>Faculty thesis advisor</strong>
+                <span class="role-desc">I’m advising a student’s Honors thesis.</span>
+              </span>
+              <span class="role-check"><span data-icon="check" data-size="14"></span></span>
+            </span>
+          </label>
+        </fieldset>
+        <p class="field-error" id="role-error" hidden></p>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="card" data-needs-role hidden aria-labelledby="step-details">
+        <h2 class="step-title" id="step-details"><span class="step-num" aria-hidden="true">2</span> Your details</h2>
+        <p class="step-intro" id="details-intro">We use these to match you with your advisor and contact you about your defense.</p>
+
+        <div class="field-grid">
+          <div class="field" data-field="name">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="name-error">
+            <p class="field-error" id="name-error" hidden></p>
+          </div>
+
+          <div class="field" data-field="email">
+            <label for="email">University email</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" spellcheck="false" aria-describedby="email-hint email-error">
+            <p class="hint" id="email-hint">We’ll send your defense details here.</p>
+            <p class="field-error" id="email-error" hidden></p>
+          </div>
+
+          <div class="field" data-field="department">
+            <label for="department" id="department-label">Major</label>
+            <input id="department" name="department" type="text" maxlength="200" aria-describedby="department-hint department-error">
+            <p class="hint" id="department-hint">For example, Biology or Mass Media.</p>
+            <p class="field-error" id="department-error" hidden></p>
+          </div>
+
+          <div class="field" data-field="thesisTitle" data-role-only="student">
+            <label for="thesisTitle">Thesis title</label>
+            <input id="thesisTitle" name="thesisTitle" type="text" maxlength="300" aria-describedby="thesisTitle-hint thesisTitle-error">
+            <p class="hint" id="thesisTitle-hint">A working title is fine.</p>
+            <p class="field-error" id="thesisTitle-error" hidden></p>
+          </div>
+
+          <div class="field" data-field="advisorName" data-role-only="student">
+            <label for="advisorName">Thesis advisor’s name</label>
+            <input id="advisorName" name="advisorName" type="text" maxlength="100" autocomplete="off" aria-describedby="advisorName-error">
+            <p class="field-error" id="advisorName-error" hidden></p>
+          </div>
+
+          <div class="field" data-field="advisorEmail" data-role-only="student">
+            <label for="advisorEmail">Thesis advisor’s email</label>
+            <input id="advisorEmail" name="advisorEmail" type="email" inputmode="email" maxlength="254" spellcheck="false" autocomplete="off" aria-describedby="advisorEmail-hint advisorEmail-error">
+            <p class="hint" id="advisorEmail-hint">We match your times with theirs using this address.</p>
+            <p class="field-error" id="advisorEmail-error" hidden></p>
+          </div>
+
+          <div class="field span-2" data-field="students" data-role-only="advisor">
+            <span class="label" id="students-label">Students you’re advising</span>
+            <p class="hint" id="students-hint">Add each Honors student whose defense you’ll attend. Their email is optional but helps us match you.</p>
+            <div class="student-list" id="student-list" role="group" aria-labelledby="students-label" aria-describedby="students-hint students-error"></div>
+            <div><button type="button" class="btn btn-sm" id="add-student"><span data-icon="plus" data-size="16"></span> Add another student</button></div>
+            <p class="field-error" id="students-error" hidden></p>
+          </div>
+
+          <div class="field span-2" data-field="notes">
+            <label for="notes">Anything we should know? <span class="optional">(optional)</span></label>
+            <textarea id="notes" name="notes" maxlength="1000" rows="3" aria-describedby="notes-hint"></textarea>
+            <p class="hint" id="notes-hint">For example, accessibility needs or “mornings only on Fridays.”</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="card" data-needs-role hidden aria-labelledby="step-times">
+        <h2 class="step-title" id="step-times"><span class="step-num" aria-hidden="true">3</span> When are you free?</h2>
+        <p class="step-intro">Mark every time you could attend a <span data-defense-minutes>60</span>-minute defense. The more times you mark, the easier it is to find a match.</p>
+
+        <ul class="grid-help">
+          <li class="only-fine">Click and drag to mark times. Drag over marked times to clear them.</li>
+          <li class="only-touch">Tap a time to mark it. Press and hold, then drag, to mark several.</li>
+          <li class="only-touch">Swipe the grid sideways to see every day.</li>
+          <li class="only-fine">Select a day or time heading to fill the whole column or row.</li>
+          <li class="only-fine">Keyboard: <kbd>Arrow keys</kbd> move, <kbd>Space</kbd> marks.</li>
+        </ul>
+
+        <div class="grid-toolbar">
+          <ul class="legend" aria-label="Legend">
+            <li><span class="swatch swatch--on"></span> Available</li>
+            <li><span class="swatch"></span> Not available</li>
+          </ul>
+          <div class="toolbar">
+            <button type="button" class="btn btn-sm" id="select-all">Mark all</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="clear-all">Clear</button>
+          </div>
+        </div>
+
+        <div id="grid" data-field="slots"></div>
+        <div class="grid-status" id="grid-status" aria-live="polite"></div>
+        <ul class="summary-days" id="grid-days" aria-label="Times you’ve marked"></ul>
+        <p class="field-error" id="slots-error" hidden></p>
+      </section>
+
+      <div class="honeypot" aria-hidden="true">
+        <label for="website">Leave this empty</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="submit-bar" data-needs-role hidden>
+        <p>Only Honors Program staff see your answers. Need to change something later? Submit again with the same email and your new answer replaces the old one.</p>
+        <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">Submit availability</button>
+      </div>
+    </form>
+
+    <section class="card success" id="success" tabindex="-1" aria-labelledby="success-title" hidden>
+      <div class="success-badge"><span data-icon="check" data-size="28"></span></div>
+      <h2 id="success-title">Thanks. Your availability is in.</h2>
+      <p id="success-next"></p>
+      <dl class="recap" id="recap"></dl>
+      <div class="toolbar">
+        <button type="button" class="btn btn-primary" id="edit-response"><span data-icon="edit" data-size="16"></span> Edit my response</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>Honors Program</strong> · Minnesota State University, Mankato</p>
+      <p data-contact hidden>Questions? Email <a data-contact-link href="#"></a></p>
+      <p class="eeo">Minnesota State University, Mankato is an affirmative action, equal opportunity employer and educator.</p>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

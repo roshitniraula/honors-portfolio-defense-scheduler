@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Defense Scheduling · Honors Program · Minnesota State University, Mankato</title>
+  <meta name="theme-color" content="#49306e">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Roboto+Slab:wght@600;700&display=swap">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap wrap--wide header-inner">
+      <a class="brand" href="/admin">
+        <span class="brand-univ">Minnesota State University, Mankato</span>
+        <span class="brand-unit">Honors Program <span class="brand-tag">Staff dashboard</span></span>
+      </a>
+      <div class="header-actions" id="header-actions" hidden>
+        <a class="btn btn-on-dark btn-sm" href="/" target="_blank" rel="noopener">Open form <span data-icon="external" data-size="15"></span><span class="sr-only">(opens in a new tab)</span></a>
+        <button type="button" class="btn btn-on-dark btn-sm" id="refresh"><span data-icon="refresh" data-size="15"></span> Refresh</button>
+        <button type="button" class="btn btn-on-dark btn-sm" id="sign-out"><span data-icon="logout" data-size="15"></span> Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap wrap--wide page" tabindex="-1">
+    <p class="loading" id="dash-loading" hidden>Loading responses…</p>
+
+    <section class="card login-card" id="login" aria-labelledby="login-title" hidden>
+      <h1 id="login-title">Staff sign in</h1>
+      <p class="muted">Enter the dashboard passcode to see responses and build the defense schedule.</p>
+      <form id="login-form" novalidate>
+        <input type="text" name="username" value="honors-staff" autocomplete="username" hidden>
+        <div class="field" data-field="passcode">
+          <label for="passcode">Passcode</label>
+          <input id="passcode" name="passcode" type="password" autocomplete="current-password" aria-describedby="passcode-error">
+          <p class="field-error" id="passcode-error" hidden></p>
+        </div>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <div id="dashboard" hidden>
+      <div class="dash-head">
+        <div>
+          <h1>Defense scheduling</h1>
+          <p class="muted" id="dash-meta"></p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" class="tab" role="tab" id="tab-responses" aria-controls="panel-responses" aria-selected="true">Responses</button>
+        <button type="button" class="tab" role="tab" id="tab-schedule" aria-controls="panel-schedule" aria-selected="false" tabindex="-1">Schedule</button>
+        <button type="button" class="tab" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Settings</button>
+      </div>
+
+      <section class="tab-panel" role="tabpanel" id="panel-responses" aria-labelledby="tab-responses" tabindex="0"></section>
+      <section class="tab-panel" role="tabpanel" id="panel-schedule" aria-labelledby="tab-schedule" tabindex="0" hidden></section>
+      <section class="tab-panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap wrap--wide">
+      <p><strong>Honors Program</strong> · Minnesota State University, Mankato</p>
+      <p class="eeo">Minnesota State University, Mankato is an affirmative action, equal opportunity employer and educator.</p>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>
